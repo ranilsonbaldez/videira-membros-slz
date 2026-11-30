@@ -1,6 +1,9 @@
 export type RedeVideira = "kids" | "jovens" | "adultos";
 export type Sexo = "masculino" | "feminino";
-export type Ocupacao = "estudante" | "trabalhando" | "outro";
+export type Ocupacao =
+  | "estudante"
+  | "Atuação Profissional/Autônomo(a)"
+  | "outro";
 export type EstadoCivil = "solteiro" | "casado" | "viuvo" | "divorciado";
 export type OpcaoCelula = "sim" | "nao";
 

@@ -16,9 +16,6 @@ const REDES: { valor: RedeVideira; titulo: string; desc: string }[] = [
 
 export default function Step1DadosPessoais({ formData, updateFields }: Props) {
   const isKids = formData.rede === "kids";
-  const exigeProfissao =
-    formData.ocupacao === "trabalhando" || formData.ocupacao === "outro";
-
   const redeAtual = REDES.find((r) => r.valor === formData.rede);
 
   function selecionarRede(valor: RedeVideira) {
@@ -74,7 +71,7 @@ export default function Step1DadosPessoais({ formData, updateFields }: Props) {
             updateFields({ nome_completo: e.target.value.toUpperCase() })
           }
           placeholder="Digite o nome completo"
-          className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none uppercase focus:border-[#5B2C83] "
+          className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none uppercase focus:border-[#5B2C83]"
         />
       </div>
 
@@ -143,7 +140,8 @@ export default function Step1DadosPessoais({ formData, updateFields }: Props) {
                   updateFields({
                     ocupacao: novaOcupacao,
                     profissao:
-                      novaOcupacao === "trabalhando" || novaOcupacao === "outro"
+                      novaOcupacao === "Atuação Profissional/Autônomo(a)" ||
+                      novaOcupacao === "outro"
                         ? formData.profissao
                         : "",
                   });
@@ -152,8 +150,8 @@ export default function Step1DadosPessoais({ formData, updateFields }: Props) {
               >
                 <option value="">Selecione...</option>
                 <option value="estudante">Estudante/Universitário(a)</option>
-                <option value="trabalhando">
-                  Atuação profissional / Autônomo(a)
+                <option value="Atuação Profissional/Autônomo(a)">
+                  Atuação Profissional/Autônomo(a)
                 </option>
                 <option value="outro">Outro</option>
               </select>

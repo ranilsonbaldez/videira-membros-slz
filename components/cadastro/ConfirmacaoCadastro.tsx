@@ -37,8 +37,8 @@ function rotuloOcupacao(ocupacao: CadastroFormData["ocupacao"]): string {
   switch (ocupacao) {
     case "estudante":
       return "Estudante/Universitário(a)";
-    case "trabalhando":
-      return "Trabalhando";
+    case "Atuação Profissional/Autônomo(a)":
+      return "Atuação Profissional/Autônomo(a)";
     case "outro":
       return "Outro";
     default:
