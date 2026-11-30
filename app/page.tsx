@@ -12,13 +12,14 @@ export default function HomePage() {
           <div className="h-2 w-full bg-videira-gradiente" />
 
           <div className="p-8 text-center space-y-6">
-            <div className="flex justify-center">
+            <div className="w-full flex justify-center">
               <Image
                 src="/logo-videira.png"
                 alt="Videira — Igreja em Células"
-                width={260}
-                height={130}
-                className="h-auto w-56 sm:w-64 object-contain"
+                width={400}
+                height={200}
+                sizes="(max-width: 768px) 100vw, 448px"
+                className="w-full h-auto max-h-36 object-contain"
                 priority
               />
             </div>

@@ -18,14 +18,15 @@ export default function CadastroPage() {
           <header className="flex flex-col items-center text-center mb-6">
             <Link
               href="/"
-              className="mb-3 inline-flex items-center justify-center rounded-2xl bg-white/95 px-5 py-3 shadow-md"
+              className="mb-3 flex w-full items-center justify-center rounded-2xl bg-white/95 px-6 py-4 shadow-md"
             >
               <Image
                 src="/logo-videira.png"
                 alt="Videira — Igreja em Células"
-                width={220}
-                height={110}
-                className="h-auto w-44 sm:w-52 object-contain"
+                width={360}
+                height={140}
+                sizes="(max-width: 768px) 100vw, 672px"
+                className="h-20 sm:h-24 w-auto max-w-full object-contain"
                 priority
               />
             </Link>
