@@ -32,8 +32,8 @@ export default function HomePage() {
                 Cadastro de Membros
               </h1>
               <p className="text-sm text-slate-600">
-                Realize ou atualize seu cadastro nas redes Kids, Jovens ou
-                Adultos em 4 etapas simples.
+                Realize seu cadastro nas redes Kids, Jovens ou Adultos em 4
+                etapas simples.
               </p>
             </div>
 

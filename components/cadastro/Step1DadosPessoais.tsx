@@ -15,6 +15,7 @@ const REDES: { valor: RedeVideira; titulo: string; desc: string }[] = [
 ];
 
 export default function Step1DadosPessoais({ formData, updateFields }: Props) {
+  const redeSelecionada = Boolean(formData.rede);
   const isKids = formData.rede === "kids";
   const redeAtual = REDES.find((r) => r.valor === formData.rede);
 
@@ -27,7 +28,7 @@ export default function Step1DadosPessoais({ formData, updateFields }: Props) {
 
   return (
     <div className="space-y-5">
-      {/* Seletor compacto em 3 colunas (funciona no toque e ocupa 1 linha no celular) */}
+      {/* Seletor compacto em 3 colunas (sempre ativo) */}
       <div>
         <label className="block text-sm font-semibold text-[#1B263B] mb-1.5">
           Selecione a sua Rede *
@@ -56,124 +57,130 @@ export default function Step1DadosPessoais({ formData, updateFields }: Props) {
         <p className="text-xs text-slate-500 mt-1.5">
           {redeAtual
             ? redeAtual.desc
-            : "Toque acima para escolher Kids, Jovens ou Adultos."}
+            : "Selecione Kids, Jovens ou Adultos acima para liberar os campos."}
         </p>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-[#1B263B] mb-1">
-          Nome completo *
-        </label>
-        <input
-          type="text"
-          value={formData.nome_completo}
-          onChange={(e) =>
-            updateFields({ nome_completo: e.target.value.toUpperCase() })
-          }
-          placeholder="Digite o nome completo"
-          className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none uppercase focus:border-[#5B2C83]"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Campos bloqueados até que uma rede seja selecionada */}
+      <fieldset
+        disabled={!redeSelecionada}
+        className="space-y-5 disabled:opacity-50 transition-opacity"
+      >
         <div>
           <label className="block text-sm font-medium text-[#1B263B] mb-1">
-            Data de nascimento *
+            Nome completo *
           </label>
           <input
             type="text"
-            inputMode="numeric"
-            maxLength={10}
-            placeholder="dd/mm/aaaa"
-            value={formData.data_nascimento}
+            value={formData.nome_completo}
             onChange={(e) =>
-              updateFields({ data_nascimento: maskDataBR(e.target.value) })
+              updateFields({ nome_completo: e.target.value.toUpperCase() })
             }
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none focus:border-[#5B2C83]"
+            placeholder="Digite o nome completo"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none uppercase focus:border-[#5B2C83] disabled:bg-slate-100 disabled:cursor-not-allowed"
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-[#1B263B] mb-1">
-            Sexo *
-          </label>
-          <select
-            value={formData.sexo}
-            onChange={(e) =>
-              updateFields({ sexo: e.target.value as Sexo | "" })
-            }
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] bg-white focus:outline-none focus:border-[#5B2C83]"
-          >
-            <option value="">Selecione...</option>
-            <option value="masculino">Masculino</option>
-            <option value="feminino">Feminino</option>
-          </select>
-        </div>
-      </div>
-
-      {!isKids && (
-        <>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-[#1B263B] mb-1">
-              Celular / WhatsApp *
+              Data de nascimento *
             </label>
             <input
-              type="tel"
-              value={formData.celular}
+              type="text"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="dd/mm/aaaa"
+              value={formData.data_nascimento}
               onChange={(e) =>
-                updateFields({ celular: maskPhone(e.target.value) })
+                updateFields({ data_nascimento: maskDataBR(e.target.value) })
               }
-              placeholder="(98) 99999-9999"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none focus:border-[#5B2C83]"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none focus:border-[#5B2C83] disabled:bg-slate-100 disabled:cursor-not-allowed"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-[#1B263B] mb-1">
-                Área de atuação
-              </label>
-              <select
-                value={formData.ocupacao}
-                onChange={(e) => {
-                  const novaOcupacao = e.target.value as Ocupacao | "";
-                  updateFields({
-                    ocupacao: novaOcupacao,
-                    profissao:
-                      novaOcupacao === "Atuação Profissional/Autônomo(a)" ||
-                      novaOcupacao === "outro"
-                        ? formData.profissao
-                        : "",
-                  });
-                }}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] bg-white focus:outline-none focus:border-[#5B2C83]"
-              >
-                <option value="">Selecione...</option>
-                <option value="estudante">Estudante/Universitário(a)</option>
-                <option value="Atuação Profissional/Autônomo(a)">
-                  Atuação Profissional/Autônomo(a)
-                </option>
-                <option value="outro">Outro</option>
-              </select>
-            </div>
+          <div>
+            <label className="block text-sm font-medium text-[#1B263B] mb-1">
+              Sexo *
+            </label>
+            <select
+              value={formData.sexo}
+              onChange={(e) =>
+                updateFields({ sexo: e.target.value as Sexo | "" })
+              }
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] bg-white focus:outline-none focus:border-[#5B2C83] disabled:bg-slate-100 disabled:cursor-not-allowed"
+            >
+              <option value="">Selecione...</option>
+              <option value="masculino">Masculino</option>
+              <option value="feminino">Feminino</option>
+            </select>
+          </div>
+        </div>
 
+        {!isKids && (
+          <>
             <div>
               <label className="block text-sm font-medium text-[#1B263B] mb-1">
-                Profissão / Atividade (opcional)
+                Celular / WhatsApp *
               </label>
               <input
-                type="text"
-                value={formData.profissao}
+                type="tel"
+                value={formData.celular}
                 onChange={(e) =>
-                  updateFields({ profissao: e.target.value.toUpperCase() })
+                  updateFields({ celular: maskPhone(e.target.value) })
                 }
-                placeholder="Ex: Professor, Autônomo"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] uppercase focus:outline-none focus:border-[#5B2C83]"
+                placeholder="(98) 99999-9999"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none focus:border-[#5B2C83] disabled:bg-slate-100 disabled:cursor-not-allowed"
               />
             </div>
-          </div>
-        </>
-      )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-[#1B263B] mb-1">
+                  Área de atuação
+                </label>
+                <select
+                  value={formData.ocupacao}
+                  onChange={(e) => {
+                    const novaOcupacao = e.target.value as Ocupacao | "";
+                    updateFields({
+                      ocupacao: novaOcupacao,
+                      profissao:
+                        novaOcupacao === "Atuação Profissional/Autônomo(a)" ||
+                        novaOcupacao === "outro"
+                          ? formData.profissao
+                          : "",
+                    });
+                  }}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] bg-white focus:outline-none focus:border-[#5B2C83] disabled:bg-slate-100 disabled:cursor-not-allowed"
+                >
+                  <option value="">Selecione...</option>
+                  <option value="estudante">Estudante/Universitário(a)</option>
+                  <option value="Atuação Profissional/Autônomo(a)">
+                    Atuação Profissional/Autônomo(a)
+                  </option>
+                  <option value="outro">Outro</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#1B263B] mb-1">
+                  Profissão / Atividade (opcional)
+                </label>
+                <input
+                  type="text"
+                  value={formData.profissao}
+                  onChange={(e) =>
+                    updateFields({ profissao: e.target.value.toUpperCase() })
+                  }
+                  placeholder="Ex: Professor, Autônomo"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] uppercase focus:outline-none focus:border-[#5B2C83] disabled:bg-slate-100 disabled:cursor-not-allowed"
+                />
+              </div>
+            </div>
+          </>
+        )}
+      </fieldset>
     </div>
   );
 }
