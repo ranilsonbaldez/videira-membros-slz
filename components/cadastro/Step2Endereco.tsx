@@ -52,6 +52,9 @@ export default function Step2Endereco({ formData, updateFields }: Props) {
           </label>
           <input
             type="text"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            maxLength={9}
             value={formData.cep}
             onChange={(e) => {
               const masked = maskCep(e.target.value);
@@ -79,9 +82,11 @@ export default function Step2Endereco({ formData, updateFields }: Props) {
           <input
             type="text"
             value={formData.logradouro}
-            onChange={(e) => updateFields({ logradouro: e.target.value })}
-            placeholder="Ex: Av. Jerônimo de Albuquerque"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none focus:border-[#5B2C83]"
+            onChange={(e) =>
+              updateFields({ logradouro: e.target.value.toUpperCase() })
+            }
+            placeholder="EX: AV. JERÔNIMO DE ALBUQUERQUE"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] uppercase focus:outline-none focus:border-[#5B2C83]"
           />
         </div>
       </div>
@@ -107,9 +112,11 @@ export default function Step2Endereco({ formData, updateFields }: Props) {
           <input
             type="text"
             value={formData.complemento}
-            onChange={(e) => updateFields({ complemento: e.target.value })}
+            onChange={(e) =>
+              updateFields({ complemento: e.target.value.toUpperCase() })
+            }
             placeholder="Ex: Apto 202, Bloco B, Casa"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none focus:border-[#5B2C83]"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] uppercase focus:outline-none focus:border-[#5B2C83]"
           />
         </div>
       </div>
@@ -122,9 +129,11 @@ export default function Step2Endereco({ formData, updateFields }: Props) {
           <input
             type="text"
             value={formData.bairro}
-            onChange={(e) => updateFields({ bairro: e.target.value })}
-            placeholder="Ex: Cohama"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none focus:border-[#5B2C83]"
+            onChange={(e) =>
+              updateFields({ bairro: e.target.value.toUpperCase() })
+            }
+            placeholder="EX: COHAMA"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] uppercase focus:outline-none focus:border-[#5B2C83]"
           />
         </div>
 
@@ -135,9 +144,11 @@ export default function Step2Endereco({ formData, updateFields }: Props) {
           <input
             type="text"
             value={formData.cidade}
-            onChange={(e) => updateFields({ cidade: e.target.value })}
-            placeholder="São Luís"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none focus:border-[#5B2C83]"
+            onChange={(e) =>
+              updateFields({ cidade: e.target.value.toUpperCase() })
+            }
+            placeholder="SÃO LUÍS"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] uppercase focus:outline-none focus:border-[#5B2C83]"
           />
         </div>
 
