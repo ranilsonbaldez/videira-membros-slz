@@ -1,6 +1,6 @@
 "use client";
 
-import { CadastroFormData, CelulaVideira, OpcaoCelula } from "@/types/videira";
+import { CadastroFormData, CelulaVideira } from "@/types/videira";
 
 interface Props {
   formData: CadastroFormData;
@@ -8,16 +8,8 @@ interface Props {
   celulas: CelulaVideira[];
 }
 
-export default function Step4VidaIgreja({
-  formData,
-  updateFields,
-  celulas,
-}: Props) {
+export default function Step4VidaIgreja({ formData, updateFields }: Props) {
   const isKids = formData.rede === "kids";
-
-  const celulasFiltradas = celulas.filter((c) =>
-    formData.rede ? c.segmento === formData.rede : true,
-  );
 
   return (
     <div className="space-y-6">
@@ -156,52 +148,53 @@ export default function Step4VidaIgreja({
 
       <div className="space-y-3">
         <label className="block text-sm font-medium text-[#1B263B]">
-          Participa de célula? *
+          Participa de uma Célula? *
         </label>
         <select
           value={formData.opcao_celula}
           onChange={(e) => {
-            const val = e.target.value as OpcaoCelula | "";
+            const val = e.target.value as "sim" | "nao" | "";
             updateFields({
               opcao_celula: val,
-              celula_id: val === "cadastrada" ? formData.celula_id : "",
               celula_outra_nome:
-                val === "outra" ? formData.celula_outra_nome : "",
+                val === "sim" ? formData.celula_outra_nome : "",
+              desejo_participar_celula:
+                val === "nao" ? formData.desejo_participar_celula : false,
             });
           }}
           className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] bg-white focus:outline-none focus:border-[#5B2C83]"
         >
           <option value="">Selecione...</option>
-          <option value="cadastrada">Sim, escolher célula da lista</option>
-          <option value="outra">Sim, outra célula (digitar nome/líder)</option>
-          <option value="nao_participa">Ainda não participo de célula</option>
+          <option value="sim">Sim</option>
+          <option value="nao">Não</option>
         </select>
 
-        {formData.opcao_celula === "cadastrada" && (
-          <select
-            value={formData.celula_id}
-            onChange={(e) => updateFields({ celula_id: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] bg-white focus:outline-none focus:border-[#5B2C83]"
-          >
-            <option value="">Selecione a célula...</option>
-            {celulasFiltradas.map((cel) => (
-              <option key={cel.id} value={cel.id}>
-                {cel.nome} {cel.lider ? `— Líder: ${cel.lider}` : ""}
-              </option>
-            ))}
-          </select>
-        )}
-
-        {formData.opcao_celula === "outra" && (
+        {formData.opcao_celula === "sim" && (
           <input
             type="text"
             value={formData.celula_outra_nome}
             onChange={(e) =>
-              updateFields({ celula_outra_nome: e.target.value })
+              updateFields({
+                celula_outra_nome: e.target.value.toUpperCase(),
+              })
             }
-            placeholder="Digite o nome da célula ou do líder"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] focus:outline-none focus:border-[#5B2C83]"
+            placeholder="DIGITE O NOME DA CÉLULA"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] uppercase focus:outline-none focus:border-[#5B2C83]"
           />
+        )}
+
+        {formData.opcao_celula === "nao" && (
+          <label className="flex items-center gap-2.5 pt-1 text-sm text-[#1B263B] cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={Boolean(formData.desejo_participar_celula)}
+              onChange={(e) =>
+                updateFields({ desejo_participar_celula: e.target.checked })
+              }
+              className="h-4 w-4 rounded border-slate-300 text-[#5B2C83] focus:ring-[#5B2C83]"
+            />
+            <span>Desejo participar de uma Célula</span>
+          </label>
         )}
       </div>
     </div>

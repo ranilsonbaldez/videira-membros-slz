@@ -52,8 +52,8 @@ const INITIAL_DATA: CadastroFormData = {
   fez_criacao_filhos: false,
   fez_financas: false,
   opcao_celula: "",
-  celula_id: "",
   celula_outra_nome: "",
+  desejo_participar_celula: false,
   aceite_termos: false,
 };
 
@@ -179,14 +179,11 @@ export default function CadastroWizard({
       if (!formData.opcao_celula) {
         return "Selecione uma opção sobre sua participação em célula.";
       }
-      if (formData.opcao_celula === "cadastrada" && !formData.celula_id) {
-        return "Selecione sua célula na lista.";
-      }
       if (
-        formData.opcao_celula === "outra" &&
+        formData.opcao_celula === "sim" &&
         formData.celula_outra_nome.trim().length < 2
       ) {
-        return "Digite o nome da sua célula ou do líder.";
+        return "Digite o nome da sua célula.";
       }
     }
 
@@ -298,12 +295,12 @@ export default function CadastroWizard({
       fez_criacao_filhos: isKids ? false : formData.fez_criacao_filhos,
       fez_financas: isKids ? false : formData.fez_financas,
 
-      celula_id:
-        formData.opcao_celula === "cadastrada" ? formData.celula_id : null,
-      celula_status_ou_outra:
-        formData.opcao_celula === "nao_participa"
-          ? "nao_participa"
-          : formData.opcao_celula === "outra"
+      celula:
+        formData.opcao_celula === "nao"
+          ? formData.desejo_participar_celula
+            ? "nao_participa_com_interesse"
+            : "nao_participa"
+          : formData.opcao_celula === "sim"
             ? formData.celula_outra_nome.trim()
             : null,
 

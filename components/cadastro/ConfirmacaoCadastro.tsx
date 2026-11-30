@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { CadastroFormData, CelulaVideira } from "@/types/videira";
 
 interface Props {
@@ -49,26 +48,20 @@ function rotuloOcupacao(ocupacao: CadastroFormData["ocupacao"]): string {
 
 export default function ConfirmacaoCadastro({
   formData,
-  celulas,
   enviando,
   onVoltar,
   onToggleTermos,
   onConfirmarEnvio,
 }: Props) {
-  const [mostrarTermos, setMostrarTermos] = useState(false);
   const isKids = formData.rede === "kids";
 
-  const celulaSelecionada = celulas.find((c) => c.id === formData.celula_id);
-
   let descricaoCelula = "—";
-  if (formData.opcao_celula === "cadastrada") {
-    descricaoCelula = celulaSelecionada
-      ? `${celulaSelecionada.nome}${celulaSelecionada.lider ? ` (${celulaSelecionada.lider})` : ""}`
-      : "Célula selecionada";
-  } else if (formData.opcao_celula === "outra") {
-    descricaoCelula = `Outra: ${formData.celula_outra_nome || "—"}`;
-  } else if (formData.opcao_celula === "nao_participa") {
-    descricaoCelula = "Ainda não participa de célula";
+  if (formData.opcao_celula === "sim") {
+    descricaoCelula = formData.celula_outra_nome.trim() || "—";
+  } else if (formData.opcao_celula === "nao") {
+    descricaoCelula = formData.desejo_participar_celula
+      ? "Não participa (deseja participar)"
+      : "Não participa";
   }
 
   const trilhoMarcados = [

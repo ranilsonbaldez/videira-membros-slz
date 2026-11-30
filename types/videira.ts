@@ -2,7 +2,7 @@ export type RedeVideira = "kids" | "jovens" | "adultos";
 export type Sexo = "masculino" | "feminino";
 export type Ocupacao = "estudante" | "trabalhando" | "outro";
 export type EstadoCivil = "solteiro" | "casado" | "viuvo" | "divorciado";
-export type OpcaoCelula = "cadastrada" | "nao_participa" | "outra";
+export type OpcaoCelula = "sim" | "nao";
 
 export interface CelulaVideira {
   id: string;
@@ -45,8 +45,8 @@ export interface NovoMembroPayload {
   fez_casais_radicais?: boolean;
   fez_criacao_filhos?: boolean;
   fez_financas?: boolean;
-  celula_id?: string | null;
-  celula_status_ou_outra?: string | null;
+  celula?: string | null;
+  desejo_participar_celula?: boolean;
   aceite_termos: boolean;
 }
 
@@ -91,7 +91,7 @@ export interface CadastroFormData {
   fez_criacao_filhos: boolean;
   fez_financas: boolean;
   opcao_celula: OpcaoCelula | "";
-  celula_id: string;
   celula_outra_nome: string;
+  desejo_participar_celula: boolean;
   aceite_termos: boolean;
 }
