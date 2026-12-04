@@ -1,0 +1,598 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { createClient, Session } from "@supabase/supabase-js";
+import LoginAdminCard from "@/components/admin/LoginAdminCard";
+import { NovoMembroPayload } from "@/types/videira";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+);
+
+export interface MembroRegistro extends NovoMembroPayload {
+  id: string;
+  created_at?: string;
+}
+
+type ChaveCursoBooleano =
+  | "encontro_com_deus"
+  | "fez_cursao"
+  | "fez_ctl"
+  | "fez_apocalipse"
+  | "fez_curso_noivos"
+  | "fez_casais_radicais"
+  | "fez_criacao_filhos"
+  | "fez_financas";
+
+const CURSOS_MAP: { key: ChaveCursoBooleano; label: string }[] = [
+  { key: "encontro_com_deus", label: "Encontro com Deus" },
+  { key: "fez_cursao", label: "Cursão" },
+  { key: "fez_ctl", label: "CTL" },
+  { key: "fez_apocalipse", label: "Apocalipse" },
+  { key: "fez_curso_noivos", label: "Curso de Noivos" },
+  { key: "fez_casais_radicais", label: "Casais Radicais" },
+  { key: "fez_criacao_filhos", label: "Criação de Filhos" },
+  { key: "fez_financas", label: "Finanças" },
+];
+
+const MESES = [
+  { valor: "01", nome: "Janeiro" },
+  { valor: "02", nome: "Fevereiro" },
+  { valor: "03", nome: "Março" },
+  { valor: "04", nome: "Abril" },
+  { valor: "05", nome: "Maio" },
+  { valor: "06", nome: "Junho" },
+  { valor: "07", nome: "Julho" },
+  { valor: "08", nome: "Agosto" },
+  { valor: "09", nome: "Setembro" },
+  { valor: "10", nome: "Outubro" },
+  { valor: "11", nome: "Novembro" },
+  { valor: "12", nome: "Dezembro" },
+];
+
+function extrairMesNascimento(dataNasc?: string | null): string | null {
+  if (!dataNasc) return null;
+  if (dataNasc.includes("/")) {
+    return dataNasc.split("/")[1]?.padStart(2, "0") ?? null;
+  }
+  if (dataNasc.includes("-")) {
+    return dataNasc.split("-")[1]?.padStart(2, "0") ?? null;
+  }
+  return null;
+}
+
+function calcularIdade(dataNasc?: string | null): number | null {
+  if (!dataNasc) return null;
+  let dia = 0;
+  let mes = 0;
+  let ano = 0;
+
+  if (dataNasc.includes("/")) {
+    const [d, m, a] = dataNasc.split("/").map(Number);
+    dia = d;
+    mes = m;
+    ano = a;
+  } else if (dataNasc.includes("-")) {
+    const [a, m, d] = dataNasc.split("-").map(Number);
+    dia = d;
+    mes = m;
+    ano = a;
+  }
+
+  if (!dia || !mes || !ano) return null;
+  const hoje = new Date();
+  let idade = hoje.getFullYear() - ano;
+  const mesAtual = hoje.getMonth() + 1;
+  if (mesAtual < mes || (mesAtual === mes && hoje.getDate() < dia)) {
+    idade--;
+  }
+  return idade;
+}
+
+function listarCursosConcluidos(membro: MembroRegistro): string[] {
+  return CURSOS_MAP.filter((c) => Boolean(membro[c.key])).map((c) => c.label);
+}
+
+export default function AdminPage() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [membros, setMembros] = useState<MembroRegistro[]>([]);
+  const [loadingMembros, setLoadingMembros] = useState(false);
+
+  const [busca, setBusca] = useState("");
+  const [rede, setRede] = useState("");
+  const [sexo, setSexo] = useState("");
+  const [bairro, setBairro] = useState("");
+  const [celulaFiltro, setCelulaFiltro] = useState("todas"); // "todas" | "com_celula" | "sem_celula" | nome da célula
+  const [batizadoFiltro, setBatizadoFiltro] = useState("todos"); // "todos" | "batizados" | "nao_batizados"
+  const [cursoSelecionado, setCursoSelecionado] = useState<string>("");
+  const [cursoStatus, setCursoStatus] = useState<"todos" | "fez" | "nao_fez">(
+    "todos",
+  );
+  const [mesAniversario, setMesAniversario] = useState("");
+
+  useEffect(() => {
+    let ativo = true;
+
+    async function definirMesAtual() {
+      await Promise.resolve();
+      if (!ativo) return;
+      const mesAtual = String(new Date().getMonth() + 1).padStart(2, "0");
+      setMesAniversario(mesAtual);
+    }
+
+    void definirMesAtual();
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, novaSessao) => {
+      setSession(novaSessao);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+
+    let ativo = true;
+
+    async function carregarMembros() {
+      setLoadingMembros(true);
+      const { data, error } = await supabase
+        .from("videira_membros")
+        .select("*")
+        .order("nome_completo", { ascending: true });
+
+      if (!ativo) return;
+      if (!error && data) {
+        setMembros(data as MembroRegistro[]);
+      }
+      setLoadingMembros(false);
+    }
+
+    void carregarMembros();
+
+    return () => {
+      ativo = false;
+    };
+  }, [session]);
+
+  const bairrosUnicos = useMemo(() => {
+    const set = new Set<string>();
+    membros.forEach((m) => {
+      if (m.bairro?.trim()) set.add(m.bairro.trim());
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [membros]);
+
+  const celulasUnicas = useMemo(() => {
+    const set = new Set<string>();
+    membros.forEach((m) => {
+      if (m.celula?.trim()) set.add(m.celula.trim());
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [membros]);
+
+  const membrosFiltrados = useMemo(() => {
+    return membros.filter((m) => {
+      if (busca.trim()) {
+        const termo = busca.toLowerCase();
+        const matchNome = m.nome_completo?.toLowerCase().includes(termo);
+        const matchCelular = m.celular?.toLowerCase().includes(termo);
+        if (!matchNome && !matchCelular) return false;
+      }
+
+      if (rede && m.rede !== rede) return false;
+      if (sexo && m.sexo !== sexo) return false;
+
+      if (
+        bairro &&
+        m.bairro?.trim().toLowerCase() !== bairro.trim().toLowerCase()
+      ) {
+        return false;
+      }
+
+      const temCelula = Boolean(m.celula && m.celula.trim().length > 0);
+      if (celulaFiltro === "com_celula" && !temCelula) return false;
+      if (celulaFiltro === "sem_celula" && temCelula) return false;
+      if (
+        celulaFiltro !== "todas" &&
+        celulaFiltro !== "com_celula" &&
+        celulaFiltro !== "sem_celula" &&
+        m.celula?.trim() !== celulaFiltro
+      ) {
+        return false;
+      }
+
+      if (batizadoFiltro === "batizados" && !m.batizado) return false;
+      if (batizadoFiltro === "nao_batizados" && m.batizado) return false;
+
+      if (cursoSelecionado && cursoStatus !== "todos") {
+        const chave = cursoSelecionado as ChaveCursoBooleano;
+        const fezCurso = Boolean(m[chave]);
+        if (cursoStatus === "fez" && !fezCurso) return false;
+        if (cursoStatus === "nao_fez" && fezCurso) return false;
+      }
+
+      return true;
+    });
+  }, [
+    membros,
+    busca,
+    rede,
+    sexo,
+    bairro,
+    celulaFiltro,
+    batizadoFiltro,
+    cursoSelecionado,
+    cursoStatus,
+  ]);
+
+  const metricas = useMemo(() => {
+    let homens = 0;
+    let mulheres = 0;
+    let criancas = 0;
+    const porRede: Record<string, number> = {
+      kids: 0,
+      jovens: 0,
+      adultos: 0,
+    };
+
+    membrosFiltrados.forEach((m) => {
+      if (m.sexo === "masculino") homens++;
+      if (m.sexo === "feminino") mulheres++;
+
+      if (m.rede) {
+        porRede[m.rede] = (porRede[m.rede] || 0) + 1;
+      }
+
+      const idade = calcularIdade(m.data_nascimento);
+      if (m.rede === "kids" || (idade !== null && idade < 12)) {
+        criancas++;
+      }
+    });
+
+    return {
+      total: membrosFiltrados.length,
+      homens,
+      mulheres,
+      criancas,
+      porRede,
+    };
+  }, [membrosFiltrados]);
+
+  const aniversariantesDoMes = useMemo(() => {
+    return membros.filter(
+      (m) => extrairMesNascimento(m.data_nascimento) === mesAniversario,
+    );
+  }, [membros, mesAniversario]);
+
+  function limparFiltros() {
+    setBusca("");
+    setRede("");
+    setSexo("");
+    setBairro("");
+    setCelulaFiltro("todas");
+    setBatizadoFiltro("todos");
+    setCursoSelecionado("");
+    setCursoStatus("todos");
+  }
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+  }
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100 text-slate-600">
+        Verificando sessão...
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-[#3B5B9E] via-[#5B2C83] to-[#2F144A] p-4">
+        <LoginAdminCard />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-[#1B263B]">
+      <header className="bg-[#1B263B] text-white px-4 py-4 shadow">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold">
+              Painel Pastoral — Videira São Luís
+            </h1>
+            <p className="text-xs text-slate-300">
+              Logado como: {session.user.email}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-medium cursor-pointer"
+          >
+            Sair
+          </button>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+        {/* Cards de métricas */}
+        <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+            <p className="text-xs text-slate-500">Total filtrado</p>
+            <p className="text-2xl font-bold mt-1">{metricas.total}</p>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+            <p className="text-xs text-slate-500">Homens</p>
+            <p className="text-2xl font-bold mt-1">{metricas.homens}</p>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+            <p className="text-xs text-slate-500">Mulheres</p>
+            <p className="text-2xl font-bold mt-1">{metricas.mulheres}</p>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+            <p className="text-xs text-slate-500">Crianças</p>
+            <p className="text-2xl font-bold mt-1">{metricas.criancas}</p>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+            <p className="text-xs text-slate-500">Rede Kids</p>
+            <p className="text-2xl font-bold mt-1">
+              {metricas.porRede.kids || 0}
+            </p>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+            <p className="text-xs text-slate-500">Rede Jovens</p>
+            <p className="text-2xl font-bold mt-1">
+              {metricas.porRede.jovens || 0}
+            </p>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
+            <p className="text-xs text-slate-500">Rede Adultos</p>
+            <p className="text-2xl font-bold mt-1">
+              {metricas.porRede.adultos || 0}
+            </p>
+          </div>
+        </section>
+
+        {/* Filtros */}
+        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-base">Filtros de Membros</h2>
+            <button
+              type="button"
+              onClick={limparFiltros}
+              className="text-xs font-semibold text-[#5B2C83] hover:underline cursor-pointer"
+            >
+              Limpar filtros
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input
+              type="text"
+              placeholder="Buscar por nome ou celular..."
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            />
+
+            <select
+              value={rede}
+              onChange={(e) => setRede(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              <option value="">Todas as redes</option>
+              <option value="kids">Kids</option>
+              <option value="jovens">Jovens</option>
+              <option value="adultos">Adultos</option>
+            </select>
+
+            <select
+              value={sexo}
+              onChange={(e) => setSexo(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              <option value="">Todos os sexos</option>
+              <option value="masculino">Masculino</option>
+              <option value="feminino">Feminino</option>
+            </select>
+
+            <select
+              value={bairro}
+              onChange={(e) => setBairro(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              <option value="">Todos os bairros</option>
+              {bairrosUnicos.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={celulaFiltro}
+              onChange={(e) => setCelulaFiltro(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              <option value="todas">Célula: Todas</option>
+              <option value="com_celula">Com célula</option>
+              <option value="sem_celula">Sem célula ainda</option>
+              {celulasUnicas.map((c) => (
+                <option key={c} value={c}>
+                  Célula: {c}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={batizadoFiltro}
+              onChange={(e) => setBatizadoFiltro(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              <option value="todos">Batismo: Todos</option>
+              <option value="batizados">Batizados</option>
+              <option value="nao_batizados">Não batizados</option>
+            </select>
+
+            <select
+              value={cursoSelecionado}
+              onChange={(e) => setCursoSelecionado(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              <option value="">Curso / Encontro...</option>
+              {CURSOS_MAP.map((curso) => (
+                <option key={curso.key} value={curso.key}>
+                  {curso.label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={cursoStatus}
+              onChange={(e) =>
+                setCursoStatus(e.target.value as "todos" | "fez" | "nao_fez")
+              }
+              disabled={!cursoSelecionado}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white disabled:bg-slate-100"
+            >
+              <option value="todos">Situação no curso: Todos</option>
+              <option value="fez">Fez o curso</option>
+              <option value="nao_fez">Não fez o curso</option>
+            </select>
+          </div>
+        </section>
+
+        {/* Aniversariantes do mês */}
+        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="font-bold text-base">
+              Aniversariantes do Mês ({aniversariantesDoMes.length})
+            </h2>
+            <select
+              value={mesAniversario}
+              onChange={(e) => setMesAniversario(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              {MESES.map((m) => (
+                <option key={m.valor} value={m.valor}>
+                  {m.nome}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {aniversariantesDoMes.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              Nenhum aniversariante encontrado para o mês selecionado.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {aniversariantesDoMes.map((aniv, idx) => (
+                <div
+                  key={aniv.id || `${aniv.nome_completo}-${idx}`}
+                  className="rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center justify-between text-sm"
+                >
+                  <span className="font-semibold truncate pr-2">
+                    {aniv.nome_completo}
+                  </span>
+                  <span className="text-xs font-medium text-[#5B2C83] shrink-0">
+                    {aniv.data_nascimento}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Lista completa */}
+        <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="px-4 sm:px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 className="font-bold text-base">
+              Lista Completa de Membros ({membrosFiltrados.length})
+            </h2>
+            {loadingMembros && (
+              <span className="text-xs text-slate-500">Carregando...</span>
+            )}
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-100 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th className="py-3 px-4">Nome</th>
+                  <th className="py-3 px-4">Rede</th>
+                  <th className="py-3 px-4">Sexo</th>
+                  <th className="py-3 px-4">Bairro</th>
+                  <th className="py-3 px-4">Célula</th>
+                  <th className="py-3 px-4">Batizado</th>
+                  <th className="py-3 px-4">Cursos / Encontro</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {membrosFiltrados.map((m, idx) => {
+                  const cursosFeitos = listarCursosConcluidos(m);
+                  return (
+                    <tr
+                      key={m.id || `${m.nome_completo}-${idx}`}
+                      className="hover:bg-slate-50"
+                    >
+                      <td className="py-3 px-4 font-semibold">
+                        {m.nome_completo}
+                      </td>
+                      <td className="py-3 px-4 capitalize">{m.rede}</td>
+                      <td className="py-3 px-4 capitalize">{m.sexo}</td>
+                      <td className="py-3 px-4">{m.bairro || "—"}</td>
+                      <td className="py-3 px-4">
+                        {m.celula?.trim() ? (
+                          m.celula
+                        ) : (
+                          <span className="text-amber-700 font-medium">
+                            Sem célula
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        {m.batizado ? "Sim" : "Não"}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-slate-600">
+                        {cursosFeitos.length > 0
+                          ? cursosFeitos.join(", ")
+                          : "Nenhum"}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {!loadingMembros && membrosFiltrados.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center text-slate-500">
+                      Nenhum registro corresponde aos filtros selecionados.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

@@ -227,9 +227,7 @@ export default function CadastroWizard({
     if (enviando) return;
 
     if (!formData.aceite_termos) {
-      setErro(
-        "É necessário ler e aceitar os termos da LGPD para concluir o cadastro.",
-      );
+      setErro("É necessário ler e aceitar o termo para concluir o cadastro.");
       return;
     }
 
