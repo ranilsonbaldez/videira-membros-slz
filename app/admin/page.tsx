@@ -111,6 +111,7 @@ export default function AdminPage() {
     "todos",
   );
   const [mesAniversario, setMesAniversario] = useState("");
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -274,6 +275,28 @@ export default function AdminPage() {
     };
   }, [membrosFiltrados]);
 
+  const totalFiltrosAtivos = useMemo(() => {
+    let count = 0;
+    if (busca.trim()) count++;
+    if (rede) count++;
+    if (bairro) count++;
+    if (sexo) count++;
+    if (celulaFiltro !== "todas") count++;
+    if (batizadoFiltro !== "todos") count++;
+    if (cursoSelecionado) count++;
+    if (cursoStatus !== "todos") count++;
+    return count;
+  }, [
+    busca,
+    rede,
+    bairro,
+    sexo,
+    celulaFiltro,
+    batizadoFiltro,
+    cursoSelecionado,
+    cursoStatus,
+  ]);
+
   function extrairDiaNascimento(dataNasc?: string | null): string {
     if (!dataNasc) return "—";
     if (dataNasc.includes("/")) {
@@ -378,15 +401,23 @@ export default function AdminPage() {
         </section>
 
         {/* Aniversariantes do mês */}
-        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+        <section className="rounded-2xl p-4 sm:p-5 border border-[#5B2C83]/25 bg-linear-to-r from-[#5B2C83]/10 via-[#3B5B9E]/10 to-purple-50 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 className="font-bold text-base">
-              Aniversariantes do Mês ({aniversariantesDoMes.length})
-            </h2>
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#5B2C83] text-white text-sm shadow-xs">
+                🎂
+              </span>
+              <div>
+                <h2 className="font-bold text-base text-[#2F144A]">
+                  Aniversariantes do Mês ({aniversariantesDoMes.length})
+                </h2>
+              </div>
+            </div>
+
             <select
               value={mesAniversario}
               onChange={(e) => setMesAniversario(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+              className="rounded-xl border border-[#5B2C83]/30 bg-white px-3.5 py-2 text-sm font-semibold text-[#2F144A] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#5B2C83]/40"
             >
               {MESES.map((m) => (
                 <option key={m.valor} value={m.valor}>
@@ -397,7 +428,7 @@ export default function AdminPage() {
           </div>
 
           {aniversariantesDoMes.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[#5B2C83]/80 bg-white/70 rounded-xl px-4 py-3 border border-[#5B2C83]/15">
               Nenhum aniversariante encontrado para o mês selecionado.
             </p>
           ) : (
@@ -405,12 +436,12 @@ export default function AdminPage() {
               {aniversariantesDoMes.map((aniv, idx) => (
                 <div
                   key={aniv.id || `${aniv.nome_completo}-${idx}`}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center justify-between text-sm"
+                  className="rounded-xl border border-[#5B2C83]/20 bg-white/95 px-3.5 py-2.5 flex items-center justify-between text-sm shadow-2xs hover:border-[#5B2C83]/45 transition-colors"
                 >
-                  <span className="font-semibold truncate pr-2">
+                  <span className="font-semibold text-[#1B263B] truncate pr-2">
                     {aniv.nome_completo}
                   </span>
-                  <span className="text-xs font-medium text-[#5B2C83] shrink-0">
+                  <span className="rounded-lg bg-[#5B2C83] px-2.5 py-1 text-xs font-bold text-white shrink-0">
                     Dia {extrairDiaNascimento(aniv.data_nascimento)}
                   </span>
                 </div>
@@ -421,8 +452,31 @@ export default function AdminPage() {
 
         {/* Filtros */}
         <section className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-base">Filtros de Membros</h2>
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setFiltrosAbertos((prev) => !prev)}
+              aria-expanded={filtrosAbertos}
+              className="flex items-center gap-2 text-left group cursor-pointer"
+            >
+              <span
+                className={`inline-flex h-6 w-6 items-center justify-center rounded-lg bg-slate-100 text-slate-700 text-xs transition-transform duration-200 group-hover:bg-slate-200 ${
+                  filtrosAbertos ? "rotate-90" : "rotate-0"
+                }`}
+              >
+                ▸
+              </span>
+              <h2 className="font-bold text-base text-slate-900">
+                Filtros de Membros
+              </h2>
+              {totalFiltrosAtivos > 0 && (
+                <span className="rounded-full bg-[#5B2C83]/10 text-[#5B2C83] px-2.5 py-0.5 text-xs font-semibold">
+                  {totalFiltrosAtivos}{" "}
+                  {totalFiltrosAtivos === 1 ? "ativo" : "ativos"}
+                </span>
+              )}
+            </button>
+
             <button
               type="button"
               onClick={limparFiltros}
@@ -432,90 +486,92 @@ export default function AdminPage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input
-              type="text"
-              placeholder="Buscar por nome ou celular..."
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-            />
+          {filtrosAbertos && (
+            <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input
+                type="text"
+                placeholder="Buscar por nome ou celular..."
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
 
-            <select
-              value={rede}
-              onChange={(e) => setRede(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="">Todas as redes</option>
-              <option value="kids">Kids</option>
-              <option value="jovens">Jovens</option>
-              <option value="adultos">Adultos</option>
-            </select>
+              <select
+                value={rede}
+                onChange={(e) => setRede(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+              >
+                <option value="">Todas as redes</option>
+                <option value="kids">Kids</option>
+                <option value="jovens">Jovens</option>
+                <option value="adultos">Adultos</option>
+              </select>
 
-            <select
-              value={bairro}
-              onChange={(e) => setBairro(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="">Todos os bairros</option>
-              {bairrosUnicos.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
+              <select
+                value={bairro}
+                onChange={(e) => setBairro(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+              >
+                <option value="">Todos os bairros</option>
+                {bairrosUnicos.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={celulaFiltro}
-              onChange={(e) => setCelulaFiltro(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="todas">Célula: Todas</option>
-              <option value="com_celula">Com célula</option>
-              <option value="sem_celula">Sem célula ainda</option>
-              {celulasUnicas.map((c) => (
-                <option key={c} value={c}>
-                  Célula: {c}
-                </option>
-              ))}
-            </select>
+              <select
+                value={celulaFiltro}
+                onChange={(e) => setCelulaFiltro(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+              >
+                <option value="todas">Célula: Todas</option>
+                <option value="com_celula">Com célula</option>
+                <option value="sem_celula">Sem célula ainda</option>
+                {celulasUnicas.map((c) => (
+                  <option key={c} value={c}>
+                    Célula: {c}
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={batizadoFiltro}
-              onChange={(e) => setBatizadoFiltro(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="todos">Batismo: Todos</option>
-              <option value="batizados">Batizados</option>
-              <option value="nao_batizados">Não batizados</option>
-            </select>
+              <select
+                value={batizadoFiltro}
+                onChange={(e) => setBatizadoFiltro(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+              >
+                <option value="todos">Batismo: Todos</option>
+                <option value="batizados">Batizados</option>
+                <option value="nao_batizados">Não batizados</option>
+              </select>
 
-            <select
-              value={cursoSelecionado}
-              onChange={(e) => setCursoSelecionado(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="">Curso / Encontro...</option>
-              {CURSOS_MAP.map((curso) => (
-                <option key={curso.key} value={curso.key}>
-                  {curso.label}
-                </option>
-              ))}
-            </select>
+              <select
+                value={cursoSelecionado}
+                onChange={(e) => setCursoSelecionado(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+              >
+                <option value="">Curso / Encontro...</option>
+                {CURSOS_MAP.map((curso) => (
+                  <option key={curso.key} value={curso.key}>
+                    {curso.label}
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={cursoStatus}
-              onChange={(e) =>
-                setCursoStatus(e.target.value as "todos" | "fez" | "nao_fez")
-              }
-              disabled={!cursoSelecionado}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white disabled:bg-slate-100"
-            >
-              <option value="todos">Situação no curso: Todos</option>
-              <option value="fez">Fez o curso</option>
-              <option value="nao_fez">Não fez o curso</option>
-            </select>
-          </div>
+              <select
+                value={cursoStatus}
+                onChange={(e) =>
+                  setCursoStatus(e.target.value as "todos" | "fez" | "nao_fez")
+                }
+                disabled={!cursoSelecionado}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white disabled:bg-slate-100"
+              >
+                <option value="todos">Situação no curso: Todos</option>
+                <option value="fez">Fez o curso</option>
+                <option value="nao_fez">Não fez o curso</option>
+              </select>
+            </div>
+          )}
         </section>
 
         {/* Lista completa */}
