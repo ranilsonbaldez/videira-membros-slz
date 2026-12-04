@@ -274,10 +274,27 @@ export default function AdminPage() {
     };
   }, [membrosFiltrados]);
 
+  function extrairDiaNascimento(dataNasc?: string | null): string {
+    if (!dataNasc) return "—";
+    if (dataNasc.includes("/")) {
+      const dia = dataNasc.split("/")[0]?.trim();
+      return dia ? dia.padStart(2, "0") : "—";
+    }
+    if (dataNasc.includes("-")) {
+      const dia = dataNasc.split("-")[2]?.trim();
+      return dia ? dia.padStart(2, "0") : "—";
+    }
+    return "—";
+  }
+
   const aniversariantesDoMes = useMemo(() => {
-    return membros.filter(
-      (m) => extrairMesNascimento(m.data_nascimento) === mesAniversario,
-    );
+    return membros
+      .filter((m) => extrairMesNascimento(m.data_nascimento) === mesAniversario)
+      .sort((a, b) =>
+        extrairDiaNascimento(a.data_nascimento).localeCompare(
+          extrairDiaNascimento(b.data_nascimento),
+        ),
+      );
   }, [membros, mesAniversario]);
 
   function limparFiltros() {
@@ -317,7 +334,7 @@ export default function AdminPage() {
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-lg sm:text-xl font-bold">
-              Painel Pastoral — Videira São Luís
+              Painel Administrativo — Videira São Luís
             </h1>
             <p className="text-xs text-slate-300">
               Logado como: {session.user.email}
@@ -337,20 +354,8 @@ export default function AdminPage() {
         {/* Cards de métricas */}
         <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
-            <p className="text-xs text-slate-500">Total filtrado</p>
+            <p className="text-xs text-slate-500">Membros cadastrados</p>
             <p className="text-2xl font-bold mt-1">{metricas.total}</p>
-          </div>
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
-            <p className="text-xs text-slate-500">Homens</p>
-            <p className="text-2xl font-bold mt-1">{metricas.homens}</p>
-          </div>
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
-            <p className="text-xs text-slate-500">Mulheres</p>
-            <p className="text-2xl font-bold mt-1">{metricas.mulheres}</p>
-          </div>
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
-            <p className="text-xs text-slate-500">Crianças</p>
-            <p className="text-2xl font-bold mt-1">{metricas.criancas}</p>
           </div>
           <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
             <p className="text-xs text-slate-500">Rede Kids</p>
@@ -370,6 +375,48 @@ export default function AdminPage() {
               {metricas.porRede.adultos || 0}
             </p>
           </div>
+        </section>
+
+        {/* Aniversariantes do mês */}
+        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="font-bold text-base">
+              Aniversariantes do Mês ({aniversariantesDoMes.length})
+            </h2>
+            <select
+              value={mesAniversario}
+              onChange={(e) => setMesAniversario(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              {MESES.map((m) => (
+                <option key={m.valor} value={m.valor}>
+                  {m.nome}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {aniversariantesDoMes.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              Nenhum aniversariante encontrado para o mês selecionado.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {aniversariantesDoMes.map((aniv, idx) => (
+                <div
+                  key={aniv.id || `${aniv.nome_completo}-${idx}`}
+                  className="rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center justify-between text-sm"
+                >
+                  <span className="font-semibold truncate pr-2">
+                    {aniv.nome_completo}
+                  </span>
+                  <span className="text-xs font-medium text-[#5B2C83] shrink-0">
+                    Dia {extrairDiaNascimento(aniv.data_nascimento)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Filtros */}
@@ -403,16 +450,6 @@ export default function AdminPage() {
               <option value="kids">Kids</option>
               <option value="jovens">Jovens</option>
               <option value="adultos">Adultos</option>
-            </select>
-
-            <select
-              value={sexo}
-              onChange={(e) => setSexo(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="">Todos os sexos</option>
-              <option value="masculino">Masculino</option>
-              <option value="feminino">Feminino</option>
             </select>
 
             <select
@@ -479,48 +516,6 @@ export default function AdminPage() {
               <option value="nao_fez">Não fez o curso</option>
             </select>
           </div>
-        </section>
-
-        {/* Aniversariantes do mês */}
-        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 className="font-bold text-base">
-              Aniversariantes do Mês ({aniversariantesDoMes.length})
-            </h2>
-            <select
-              value={mesAniversario}
-              onChange={(e) => setMesAniversario(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              {MESES.map((m) => (
-                <option key={m.valor} value={m.valor}>
-                  {m.nome}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {aniversariantesDoMes.length === 0 ? (
-            <p className="text-sm text-slate-500">
-              Nenhum aniversariante encontrado para o mês selecionado.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {aniversariantesDoMes.map((aniv, idx) => (
-                <div
-                  key={aniv.id || `${aniv.nome_completo}-${idx}`}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center justify-between text-sm"
-                >
-                  <span className="font-semibold truncate pr-2">
-                    {aniv.nome_completo}
-                  </span>
-                  <span className="text-xs font-medium text-[#5B2C83] shrink-0">
-                    {aniv.data_nascimento}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
         </section>
 
         {/* Lista completa */}
