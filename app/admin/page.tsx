@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient, Session } from "@supabase/supabase-js";
 import LoginAdminCard from "@/components/admin/LoginAdminCard";
 import { NovoMembroPayload } from "@/types/videira";
+import Link from "next/link";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -614,13 +615,23 @@ export default function AdminPage() {
               <tbody className="divide-y divide-slate-200">
                 {membrosFiltrados.map((m, idx) => {
                   const cursosFeitos = listarCursosConcluidos(m);
+                  const hrefDetalhes = m.id
+                    ? `/admin/membros/${m.id}`
+                    : `/admin/membros?nome=${encodeURIComponent(m.nome_completo)}`;
+
                   return (
                     <tr
                       key={m.id || `${m.nome_completo}-${idx}`}
                       className="hover:bg-slate-50"
                     >
                       <td className="py-3 px-4 font-semibold">
-                        {m.nome_completo}
+                        <Link
+                          href={hrefDetalhes}
+                          title="Ver detalhes e editar membro"
+                          className="text-[#5B2C83] hover:text-[#461F66] hover:underline underline-offset-2 transition-colors"
+                        >
+                          {m.nome_completo}
+                        </Link>
                       </td>
                       <td className="py-3 px-4 capitalize">{m.rede}</td>
                       <td className="py-3 px-4 capitalize">{m.sexo}</td>
