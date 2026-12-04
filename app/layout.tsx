@@ -18,7 +18,8 @@ export const metadata: Metadata = {
   description: "Sistema de cadastro de membros da Igreja Videira SLZ",
   openGraph: {
     title: "Cadastro de Membros Igreja Videira SLZ",
-    description: "Sistema de cadastro de membros da Igreja Videira SLZ",
+    description:
+      "Sistema de cadastro de membros da Igreja Videira em São Luís - MA",
     url: "/",
     siteName: "Igreja Videira SLZ",
     locale: "pt_BR",
