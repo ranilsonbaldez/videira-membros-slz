@@ -375,26 +375,38 @@ export default function AdminPage() {
 
       <main className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
         {/* Cards de métricas */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
-            <p className="text-xs text-slate-500">Membros cadastrados</p>
-            <p className="text-2xl font-bold mt-1">{metricas.total}</p>
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="rounded-lg px-3 py-2 bg-linear-to-r from-[#5B2C83] to-[#3B5B9E] text-white shadow-2xs flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] leading-tight text-purple-100 font-medium">
+                Membros cadastrados
+              </p>
+              <p className="text-lg font-extrabold leading-snug mt-0.5">
+                {metricas.total}
+              </p>
+            </div>
+            <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold shrink-0">
+              Total
+            </span>
           </div>
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
-            <p className="text-xs text-slate-500">Rede Kids</p>
-            <p className="text-2xl font-bold mt-1">
+
+          <div className="bg-white rounded-lg px-3 py-2 border border-slate-200 shadow-2xs flex items-center justify-between gap-2">
+            <p className="text-xs text-slate-600 font-medium">Rede Kids</p>
+            <p className="text-base font-bold text-[#1B263B]">
               {metricas.porRede.kids || 0}
             </p>
           </div>
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
-            <p className="text-xs text-slate-500">Rede Jovens</p>
-            <p className="text-2xl font-bold mt-1">
+
+          <div className="bg-white rounded-lg px-3 py-2 border border-slate-200 shadow-2xs flex items-center justify-between gap-2">
+            <p className="text-xs text-slate-600 font-medium">Rede Jovens</p>
+            <p className="text-base font-bold text-[#1B263B]">
               {metricas.porRede.jovens || 0}
             </p>
           </div>
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs">
-            <p className="text-xs text-slate-500">Rede Adultos</p>
-            <p className="text-2xl font-bold mt-1">
+
+          <div className="bg-white rounded-lg px-3 py-2 border border-slate-200 shadow-2xs flex items-center justify-between gap-2">
+            <p className="text-xs text-slate-600 font-medium">Rede Adultos</p>
+            <p className="text-base font-bold text-[#1B263B]">
               {metricas.porRede.adultos || 0}
             </p>
           </div>
@@ -408,8 +420,11 @@ export default function AdminPage() {
                 🎂
               </span>
               <div>
-                <h2 className="font-bold text-base text-[#2F144A]">
-                  Aniversariantes do Mês ({aniversariantesDoMes.length})
+                <h2 className="font-bold text-base text-[#2F144A] flex items-baseline gap-2">
+                  <span className="text-xl sm:text-2xl font-extrabold text-[#5B2C83] leading-none">
+                    {aniversariantesDoMes.length}
+                  </span>
+                  <span>Aniversariantes do Mês</span>
                 </h2>
               </div>
             </div>
@@ -442,7 +457,7 @@ export default function AdminPage() {
                     {aniv.nome_completo}
                   </span>
                   <span className="rounded-lg bg-[#5B2C83] px-2.5 py-1 text-xs font-bold text-white shrink-0">
-                    Dia {extrairDiaNascimento(aniv.data_nascimento)}
+                    {extrairDiaNascimento(aniv.data_nascimento)}
                   </span>
                 </div>
               ))}
@@ -577,9 +592,7 @@ export default function AdminPage() {
         {/* Lista completa */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="px-4 sm:px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h2 className="font-bold text-base">
-              Lista Completa de Membros ({membrosFiltrados.length})
-            </h2>
+            <h2 className="font-bold text-base">Lista Completa de Membros</h2>
             {loadingMembros && (
               <span className="text-xs text-slate-500">Carregando...</span>
             )}
