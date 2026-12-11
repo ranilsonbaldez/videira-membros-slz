@@ -496,6 +496,19 @@ function DetalhesMembroConteudo() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[#1B263B]">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Nome completo
+                  </label>
+                  <input
+                    type="text"
+                    value={rascunho.nome_completo}
+                    onChange={(e) =>
+                      atualizarRascunho("nome_completo", e.target.value)
+                    }
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Rede
                   </label>
                   <select
@@ -507,20 +520,6 @@ function DetalhesMembroConteudo() {
                     <option value="jovens">Jovens</option>
                     <option value="adultos">Adultos</option>
                   </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Nome completo
-                  </label>
-                  <input
-                    type="text"
-                    value={rascunho.nome_completo}
-                    onChange={(e) =>
-                      atualizarRascunho("nome_completo", e.target.value)
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
                 </div>
 
                 <div>
