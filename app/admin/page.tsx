@@ -605,7 +605,7 @@ export default function AdminPage() {
                 <tr>
                   <th className="py-3 px-4">Nome</th>
                   <th className="py-3 px-4">Rede</th>
-                  <th className="py-3 px-4">Sexo</th>
+                  <th className="py-3 px-4">Celular</th>
                   <th className="py-3 px-4">Bairro</th>
                   <th className="py-3 px-4">Célula</th>
                   <th className="py-3 px-4">Batizado</th>
@@ -634,7 +634,7 @@ export default function AdminPage() {
                         </Link>
                       </td>
                       <td className="py-3 px-4 capitalize">{m.rede}</td>
-                      <td className="py-3 px-4 capitalize">{m.sexo}</td>
+                      <td className="py-3 px-4 capitalize">{m.celular}</td>
                       <td className="py-3 px-4">{m.bairro || "—"}</td>
                       <td className="py-3 px-4">
                         {m.celula?.trim() ? (
