@@ -8,8 +8,21 @@ interface Props {
   celulas: CelulaVideira[];
 }
 
-export default function Step4VidaIgreja({ formData, updateFields }: Props) {
+export default function Step4VidaIgreja({
+  formData,
+  updateFields,
+  celulas,
+}: Props) {
   const isKids = formData.rede === "kids";
+
+  const celulasFiltradas = celulas.filter((celula) => {
+    if (!formData.rede) return true;
+    return celula.segmento === formData.rede;
+  });
+
+  const celulasOrdenadas = [...celulasFiltradas].sort((a, b) =>
+    a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
+  );
 
   return (
     <div className="space-y-6">
@@ -170,17 +183,25 @@ export default function Step4VidaIgreja({ formData, updateFields }: Props) {
         </select>
 
         {formData.opcao_celula === "sim" && (
-          <input
-            type="text"
-            value={formData.celula_outra_nome}
-            onChange={(e) =>
-              updateFields({
-                celula_outra_nome: e.target.value.toUpperCase(),
-              })
-            }
-            placeholder="DIGITE O NOME DA CÉLULA"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] uppercase focus:outline-none focus:border-[#5B2C83]"
-          />
+          <div className="mt-3 space-y-1.5">
+            <label className="block text-sm font-medium text-[#1B263B]">
+              Selecione a Célula *
+            </label>
+            <select
+              value={formData.celula_outra_nome}
+              onChange={(e) =>
+                updateFields({ celula_outra_nome: e.target.value })
+              }
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] bg-white focus:outline-none focus:border-[#5B2C83]"
+            >
+              <option value="">Selecione uma célula...</option>
+              {celulasOrdenadas.map((celula) => (
+                <option key={celula.id} value={celula.nome}>
+                  {celula.nome}
+                </option>
+              ))}
+            </select>
+          </div>
         )}
 
         {formData.opcao_celula === "nao" && (
