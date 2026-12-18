@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CadastroFormData, CelulaVideira } from "@/types/videira";
 
 interface Props {
@@ -23,6 +24,20 @@ export default function Step4VidaIgreja({
   const celulasOrdenadas = [...celulasFiltradas].sort((a, b) =>
     a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
   );
+
+  const valorEstaNaLista = celulasOrdenadas.some(
+    (c) => c.nome === formData.celula_outra_nome,
+  );
+
+  const [usandoOutra, setUsandoOutra] = useState(
+    Boolean(formData.celula_outra_nome && !valorEstaNaLista),
+  );
+
+  const valorSelect = usandoOutra
+    ? "__outra__"
+    : valorEstaNaLista
+      ? formData.celula_outra_nome
+      : "";
 
   return (
     <div className="space-y-6">
@@ -167,6 +182,9 @@ export default function Step4VidaIgreja({
           value={formData.opcao_celula}
           onChange={(e) => {
             const val = e.target.value as "sim" | "nao" | "";
+            if (val !== "sim") {
+              setUsandoOutra(false);
+            }
             updateFields({
               opcao_celula: val,
               celula_outra_nome:
@@ -183,15 +201,22 @@ export default function Step4VidaIgreja({
         </select>
 
         {formData.opcao_celula === "sim" && (
-          <div className="mt-3 space-y-1.5">
+          <div className="mt-3 space-y-2.5">
             <label className="block text-sm font-medium text-[#1B263B]">
               Selecione a Célula *
             </label>
             <select
-              value={formData.celula_outra_nome}
-              onChange={(e) =>
-                updateFields({ celula_outra_nome: e.target.value })
-              }
+              value={valorSelect}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val === "__outra__") {
+                  setUsandoOutra(true);
+                  updateFields({ celula_outra_nome: "" });
+                } else {
+                  setUsandoOutra(false);
+                  updateFields({ celula_outra_nome: val });
+                }
+              }}
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] bg-white focus:outline-none focus:border-[#5B2C83]"
             >
               <option value="">Selecione uma célula...</option>
@@ -200,7 +225,22 @@ export default function Step4VidaIgreja({
                   {celula.nome}
                 </option>
               ))}
+              <option value="__outra__">Outra (não listada)</option>
             </select>
+
+            {usandoOutra && (
+              <input
+                type="text"
+                value={formData.celula_outra_nome}
+                onChange={(e) =>
+                  updateFields({
+                    celula_outra_nome: e.target.value.toUpperCase(),
+                  })
+                }
+                placeholder="DIGITE O NOME DA CÉLULA"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#1B263B] uppercase focus:outline-none focus:border-[#5B2C83]"
+              />
+            )}
           </div>
         )}
 

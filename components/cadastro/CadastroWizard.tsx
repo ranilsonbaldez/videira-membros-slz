@@ -92,7 +92,10 @@ export default function CadastroWizard({
         .order("nome", { ascending: true });
 
       if (!error && data) {
-        setCelulas(data as CelulaVideira[]);
+        const ordenadas = [...(data as CelulaVideira[])].sort((a, b) =>
+          a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
+        );
+        setCelulas(ordenadas);
       }
     }
     carregarCelulas();
@@ -183,7 +186,7 @@ export default function CadastroWizard({
         formData.opcao_celula === "sim" &&
         formData.celula_outra_nome.trim().length < 2
       ) {
-        return "Digite o nome da sua célula.";
+        return "Selecione ou digite o nome da sua célula.";
       }
     }
 
@@ -248,6 +251,54 @@ export default function CadastroWizard({
       return;
     }
 
+    const nomeCelulaFinal = formData.celula_outra_nome.trim().toUpperCase();
+    let celulaParaSalvar: string | null = null;
+
+    if (formData.opcao_celula === "nao") {
+      celulaParaSalvar = formData.desejo_participar_celula
+        ? "nao_participa_com_interesse"
+        : "nao_participa";
+    } else if (formData.opcao_celula === "sim" && nomeCelulaFinal) {
+      celulaParaSalvar = nomeCelulaFinal;
+
+      const jaExisteNaLista = celulas.some(
+        (c) => c.nome.trim().toUpperCase() === nomeCelulaFinal,
+      );
+
+      if (!jaExisteNaLista) {
+        const segmentoValido =
+          formData.rede === "kids" ||
+          formData.rede === "jovens" ||
+          formData.rede === "adultos"
+            ? formData.rede
+            : "adultos";
+
+        const { data: novaCelula, error: celulaError } = await supabase
+          .from("videira_celulas")
+          .insert({
+            nome: nomeCelulaFinal,
+            segmento: segmentoValido,
+            ativa: true,
+          })
+          .select("id, nome, segmento, lider, ativa")
+          .single();
+
+        if (celulaError && celulaError.code !== "23505") {
+          setEnviando(false);
+          setErro(`Erro ao cadastrar nova célula: ${celulaError.message}`);
+          return;
+        }
+
+        if (novaCelula) {
+          setCelulas((prev) =>
+            [...prev, novaCelula as CelulaVideira].sort((a, b) =>
+              a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
+            ),
+          );
+        }
+      }
+    }
+
     const payload: NovoMembroPayload = {
       rede: formData.rede,
       nome_completo: formData.nome_completo.trim().toUpperCase(),
@@ -293,14 +344,7 @@ export default function CadastroWizard({
       fez_criacao_filhos: isKids ? false : formData.fez_criacao_filhos,
       fez_financas: isKids ? false : formData.fez_financas,
 
-      celula:
-        formData.opcao_celula === "nao"
-          ? formData.desejo_participar_celula
-            ? "nao_participa_com_interesse"
-            : "nao_participa"
-          : formData.opcao_celula === "sim"
-            ? formData.celula_outra_nome.trim()
-            : null,
+      celula: celulaParaSalvar,
 
       aceite_termos: true,
     };
